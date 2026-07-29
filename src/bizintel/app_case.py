@@ -29,6 +29,7 @@ from bizintel.utils_logger import LOG, log_header
 
 # === DECLARE GLOBAL CONSTANTS AND CONFIGURATION ===
 
+
 # Path to the DuckDB data warehouse.
 DW_FILE: Final[Path] = Path("artifacts/smart_sales.duckdb")
 
