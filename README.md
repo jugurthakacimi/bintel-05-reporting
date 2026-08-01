@@ -130,6 +130,7 @@ uv run python -m bizintel.app_case
 
 # PART 1. EVERYONE: run the DuckDB OLAP reporting example
 uv run python -m bizintel.olap_case
+uv run python -m bizintel.olap_jugurtha
 
 # PART 2. macOS or Linux: run the Spark OLAP example
 #  1.  Add PySpark with Spark SQL support dependency
