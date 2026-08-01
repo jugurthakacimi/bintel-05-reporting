@@ -21,69 +21,45 @@ to get the example projects running on your machine.
 
 ## Phase 4. Technical Modification
 
-Describe your small technical modification to the example project.
-
-Include:
-
-- What you changed
-- Why you chose that change
-- How you verified that it worked
-- What result, output, chart, metric, or behavior confirmed the change
-
-Compared with the example project,
-explain what is different and why the change matters.
-
-Was it easy, or surprisingly challenging and why do you think so?
+- What you changed: I have added a pivot_sales_by_region_and_category() function that reshapes sales_reporting into a Region × Category matrix using pandas. The pivot table is saved to sales_pivot_region_category.csv.
+- Why: The example covers slice, dice, roll-up, drill-down but not pivot which is the fifth classic OLAP operation. It lets you compare all regions against all categories at once, rather than the two-vs-two subset a dice gives you.
+- How you verified it worked: Ran the script, confirmed the CSV was created, checked row/column counts matched SELECT DISTINCT Region / Category counts, and spot-checked one cell against a manual SUM(SaleAmount) WHERE Region=... AND Category=... query.
+- What confirmed it: The df_pivot.shape log line, the exported CSV opening correctly in Excel, and the RowTotal column summing to the same value as the roll-up's grand total.
+- What's different / why it matters: Where slice/dice force you to pick specific values ahead of time, pivot shows the full matrix so you don't miss a strong or weak combination you didn't think to select.
+- Difficulty: Straightforward.
 
 ## Phase 5. Custom Project
 
-Describe your custom OLAP reporting work.
 
 ### Basis and Data
 
-Describe the data warehouse you queried.
+- Warehouse tables: fact_sales (transactions), dim_customers (Region), dim_products (Category), joined via the sales_reporting view. We have 2,392 transactions, across 6 regions (Central, East, North, South, South-West, West) and 4 categories (Clothing, Electronics, Home, Office).
+- Business question: Which region performs best for each product category? Matters because it tells sales leadership where to concentrate inventory, staffing, and regional marketing spend by product line.
 
-Include:
-
-- The warehouse tables and what each contains
-- The business questions you chose to investigate
-- Why those questions matter to a business
 
 ### OLAP Operations
 
-Describe the slice, dice, rollup, and drilldown operations you implemented.
+- Slice: we have sliced on Region = 'East' via slice_sales_by_region(), comparing category sales within that one region. East was chosen because it's the top-performing region overall.
+- Dice: we have diced 2 regions × 2 categories: ('East', 'West') ×  = ('Clothing', 'Electronics') via dice_sales_by_dimensions(), to compare two regions against two categories directly.
+- Drilldown: drilldown_sales_by_time() drills the latest year (2025) from Year -> Quarter -> Month, revealing month-level swings hidden inside the yearly total.
+- Rollup: rollup_sales_by_time() uses GROUP BY ROLLUP(SalesYear, SalesQuarter, YearMonth) to summarize Quarter -> Year -> All Years in one query, producing the grand total.
+- OS: Windows 11
+- Reporting Tool: Power BI
+Custom Reporting. I have added a pivot_sales_by_region_and_category(), which reshapes sales_reporting into a Region × Category matrix using pivot_table(), adds a RowTotal column, and exports it to data/reporting/sales_pivot_region_category.csv.
 
-Include:
 
-1. Slice. What dimension you chose for your **slice** and why
-2. Dice. What two dimensions you chose for your **dice** and why
-3. Drilldown. What level of **drilldown** you implemented and what it revealed
-4. Rollup. What level of **rollup** you implemented and what higher-level summary it produced
-5. OS. Your operating system
-6. Reporting Tool. Which reporting path you used: Power BI or Apache Spark
-7. Custom Reporting. What **custom operation** or **query** you added beyond the example
 
 ### Findings
 
-Describe what your OLAP analysis revealed.
-
-Include:
-
-1. Slice. What your **slice** showed about that dimension
-2. Dice. What your **dice** revealed about the combination of dimensions
-3. Drilldown. What the **drilldown** exposed that the summary view missed
-4. Rollup. What the **rollup** revealed at a higher summary level
-5. Results. Any surprising or counterintuitive results
+- Slice: In the East region, sales are led by the Office category with $456,342.94, matching the top_slice_category result from summarize().
+- Dice: Comparing the East and West regions across the Clothing and Electronics categories shows that the East outperforms the West in both, reinforcing the region's overall sales dominance.
+- Drilldown: In 2025, East's monthly sales range from $57,056.71 in February to $115,720.81 in May, nearly doubling.
+- Rollup: The overall sales total across all years is $3,673,389.85, with 2024 generating $2,247,582.90 compared to 2025's $1,425,806.95.
+- Results: The pivot table provides the most valuable insight by showing that the East region leads sales in all four categories—Clothing, Electronics, Home, and Office.
 
 ### Summary
 
-Summarize your custom reporting work.
+Beyond the example's slice/dice/rollup/drilldown, I added a a pivot matrix to visualize the full region-by-category picture at once. The key business insight: East isn't just a strong region overall, it dominates every single product category. This kind of analysis supports real decisions like where to open a new distribution center, where to concentrate a marketing budget, or which underperforming region needs investigation.
 
-Include specifics showcasing your analysis:
 
-- What you implemented beyond the example
-- What business insights your queries produced
-- What you learned about OLAP reporting
-- What kinds of real business decisions this analysis could support
-
-Display charts, visuals, screenshots showcasing your OLAP results.
+![alt text](image.png)
